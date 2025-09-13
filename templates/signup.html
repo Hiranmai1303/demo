@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - Demo App{% endblock %}
+
+{% block content %}
+
+<h2>Create Account</h2>
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label for="id_first_name">First Name</label>
+        {{ form.first_name }}
+        {% if form.first_name.errors %}
+            <div class="error">{{ form.first_name.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label for="id_last_name">Last Name</label>
+        {{ form.last_name }}
+        {% if form.last_name.errors %}
+            <div class="error">{{ form.last_name.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label for="id_username">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+            <div class="error">{{ form.username.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label for="id_email">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+            <div class="error">{{ form.email.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label for="id_mobile">Mobile</label>
+        {{ form.mobile }}
+        {% if form.mobile.errors %}
+            <div class="error">{{ form.mobile.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label for="id_password1">Password</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}
+            <div class="error">{{ form.password1.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label for="id_password2">Confirm Password</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}
+            <div class="error">{{ form.password2.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <button type="submit" class="btn">Sign Up & Verify Email</button>
+    
+    <div class="link">
+        Already have an account? <a href="{% url 'login' %}">Login</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_style %}
+<style>
+    body {
+        overflow: hidden;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        max-height: 100vh;
+        overflow-y: hidden;
+    }
+
+    .form-group {
+        margin-bottom: 6px;
+    }
+
+    .form-group label {
+        font-size: 13px;
+        margin-bottom: 2px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 4px 6px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 13px;
+        height: 28px;
+    }
+
+    .btn {
+        width: 100%;
+        background: #007bff;
+        color: white;
+        padding: 5px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 13px;
+        height: 28px;
+        margin-top: 8px;
+    }
+
+    .btn:hover {
+        background: #0056b3;
+    }
+
+    .error {
+        color: #e74c3c;
+        font-size: 12px;
+        margin-top: 2px;
+        padding: 5px;
+        background: rgba(231, 76, 60, 0.1);
+        border-radius: 4px;
+        border-left: 3px solid #e74c3c;
+    }
+</style>
+{% endblock %}

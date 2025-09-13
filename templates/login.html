@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Login - SecureApp{% endblock %}
+
+{% block extra_style %}
+<style>
+    /* reCAPTCHA specific styling */
+    .recaptcha-container {
+        margin: 20px 0;
+        padding: 15px;
+        background: rgba(102, 126, 234, 0.05);
+        border-radius: 12px;
+        border: 2px solid #e1e5eb;
+        text-align: center;
+    }
+    
+    .recaptcha-container .g-recaptcha {
+        display: inline-block;
+        margin: 0 auto;
+    }
+    
+    .recaptcha-loading {
+        color: #667eea;
+        font-style: italic;
+        text-align: center;
+        padding: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<h2>Login</h2>
+
+<form method="post" id="login-form">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label for="id_username">Username</label>
+        <input type="text" name="username" id="id_username" class="form-control" placeholder="Enter your username" required autocomplete="username">
+    </div>
+    
+    <div class="form-group">
+        <label for="id_password">Password</label>
+        <input type="password" name="password" id="id_password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+        <i class="fas fa-eye password-toggle"></i>
+    </div>
+    
+    <!-- Google reCAPTCHA -->
+    {% if recaptcha_site_key %}
+    <div class="recaptcha-container">
+        <div id="recaptcha-element" class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}"></div>
+        {% if form.captcha.errors %}
+            <div class="error">{{ form.captcha.errors.0 }}</div>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% if form.non_field_errors %}
+        <div class="error non-field-error">
+            {% for error in form.non_field_errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    {% if error %}
+        <div class="error non-field-error">{{ error }}</div>
+    {% endif %}
+    
+    <button type="submit" class="btn">Login</button>
+    
+    <div class="link">
+        <a href="{% url 'forgot_password' %}"><i class="fas fa-key"></i> Forgot Password?</a>
+    </div>
+    
+    <div class="link">
+        Don't have an account? <a href="{% url 'signup' %}">Create one</a>
+    </div>
+</form>
+<!-- DEBUG INFO -->
+<div style="display: none;">
+    recaptcha_site_key: {{ recaptcha_site_key|default:"NOT_SET" }}
+    recaptcha_available: {% if recaptcha_site_key %}YES{% else %}NO{% endif %}
+</div>
+{% endblock %}
+
+{% block extra_script %}
+{% if recaptcha_site_key %}
+<script>
+// Function to load reCAPTCHA
+function loadRecaptcha() {
+    console.log('Loading reCAPTCHA...');
+    
+    // Check if reCAPTCHA is already loaded
+    if (typeof grecaptcha !== 'undefined') {
+        console.log('reCAPTCHA already loaded');
+        return true;
+    }
+    
+    // Load reCAPTCHA script
+    var script = document.createElement('script');
+    script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = function() {
+        console.log('reCAPTCHA script loaded successfully');
+        
+        // Render reCAPTCHA after a short delay to ensure DOM is ready
+        setTimeout(renderRecaptcha, 100);
+    };
+    script.onerror = function() {
+        console.error('Failed to load reCAPTCHA script');
+        document.getElementById('recaptcha-element').innerHTML = 
+            '<div class="error">Failed to load reCAPTCHA. Please refresh the page.</div>';
+    };
+    
+    document.head.appendChild(script);
+    return false;
+}
+
+// Function to render reCAPTCHA
+function renderRecaptcha() {
+    console.log('Rendering reCAPTCHA...');
+    try {
+        if (typeof grecaptcha !== 'undefined' && grecaptcha.render) {
+            grecaptcha.render('recaptcha-element', {
+                'sitekey': '{{ recaptcha_site_key }}',
+                'theme': 'light',
+                'callback': function(response) {
+                    console.log('reCAPTCHA verified successfully');
+                },
+                'expired-callback': function() {
+                    console.log('reCAPTCHA expired');
+                },
+                'error-callback': function() {
+                    console.log('reCAPTCHA error');
+                }
+            });
+            console.log('reCAPTCHA rendered successfully');
+        } else {
+            console.error('grecaptcha not available for rendering');
+        }
+    } catch (error) {
+        console.error('Error rendering reCAPTCHA:', error);
+    }
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded, initializing reCAPTCHA');
+    
+    // Load reCAPTCHA
+    const recaptchaLoaded = loadRecaptcha();
+    
+    // Form submission handling
+    const loginForm = document.getElementById('login-form');
+    
+    loginForm.addEventListener('submit', function(e) {
+        console.log('Form submission intercepted');
+        
+        // Check if reCAPTCHA is available
+        if (typeof grecaptcha === 'undefined') {
+            e.preventDefault();
+            alert('Security verification is still loading. Please wait a moment and try again.');
+            return false;
+        }
+        
+        // Get reCAPTCHA response
+        const recaptchaResponse = grecaptcha.getResponse();
+        console.log('reCAPTCHA response length:', recaptchaResponse.length);
+        
+        if (recaptchaResponse.length === 0) {
+            e.preventDefault();
+            alert('Please complete the security verification before logging in.');
+            return false;
+        }
+        
+        // Add reCAPTCHA response to form as hidden input
+        const existingCaptchaInput = document.querySelector('input[name="captcha"]');
+        if (existingCaptchaInput) {
+            existingCaptchaInput.remove();
+        }
+        
+        const captchaInput = document.createElement('input');
+        captchaInput.type = 'hidden';
+        captchaInput.name = 'captcha';
+        captchaInput.value = recaptchaResponse;
+        loginForm.appendChild(captchaInput);
+        
+        console.log('Form submitted with reCAPTCHA verification');
+    });
+    
+    // Add Font Awesome for eye icon if not already loaded
+    if (!document.querySelector('link[href*="font-awesome"]') && !document.querySelector('link[href*="fontawesome"]')) {
+        const faLink = document.createElement('link');
+        faLink.rel = 'stylesheet';
+        faLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css';
+        document.head.appendChild(faLink);
+    }
+});
+
+// Fallback: If reCAPTCHA doesn't load in 5 seconds, show message
+setTimeout(function() {
+    const recaptchaElement = document.getElementById('recaptcha-element');
+    if (recaptchaElement && recaptchaElement.children.length === 0) {
+        if (typeof grecaptcha === 'undefined') {
+            recaptchaElement.innerHTML = 
+                '<div class="recaptcha-loading">' +
+                '<p>Security verification is taking longer than expected.</p>' +
+                '<button type="button" onclick="location.reload()" class="btn" style="margin-top: 10px; padding: 8px 16px;">Retry</button>' +
+                '</div>';
+        }
+    }
+}, 5000);
+</script>
+
+<noscript>
+    <div class="error">
+        JavaScript is required for security verification. Please enable JavaScript to continue.
+    </div>
+</noscript>
+{% endif %}
+{% endblock %}

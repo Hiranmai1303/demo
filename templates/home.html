@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Demo App{% endblock %}
+
+{% block content %}
+    <h2>Welcome, {{ user.username }}!</h2>
+    <p>You have successfully logged in to your account.</p>
+    <p>Email: {{ user.email }}</p>
+{% endblock %}
